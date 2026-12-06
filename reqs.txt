@@ -1,0 +1,5 @@
+gitpython
+tree_sitter
+sentence_transformer
+rank_bm25
+fastapi

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --paper: #FFFDF7;
+      --paper-alt: #F7F3E6;
+      --ink: #1E1E1E;
+      --muted: #5C5B55;
+      --yellow: #FFE66D;
+      --blue: #4ECDC4;
+      --coral: #FF6B6B;
+      --lavender: #C7B9FF;
+      --mint: #B8F2E6;
+      --shadow: 4px 4px 0px #1E1E1E;
+      --shadow-sm: 2px 2px 0px #1E1E1E;
+      --radius-sketch: 16px 4px 14px 6px / 5px 15px 4px 16px;
+      --radius-pill: 22px 10px 20px 12px / 10px 22px 12px 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      background-color: var(--paper);
+      background-image: radial-gradient(#d8d2c1 1.15px, transparent 1.15px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, .sketch-font {
+      font-family: 'Patrick Hand', 'Architects Daughter', cursive;
+      letter-spacing: 0.3px;
+    }
+
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Sketchy Components */
+    .sketch-box {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-sketch);
+      box-shadow: var(--shadow);
+    }
+
+    .sketch-btn {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sketch-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .sketch-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    .sketch-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .sketch-btn.blue { background: var(--blue); }
+    .sketch-btn.coral { background: var(--coral); color: #fff; }
+    .sketch-btn.white { background: #fff; }
+
+    .sketch-input, .sketch-select {
+      width: 100%;
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 12px 4px 10px 5px / 4px 12px 5px 10px;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sketch-input:focus, .sketch-select:focus {
+      background: #FFFDF0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--paper-alt);
+      border-bottom: 2.5px solid var(--ink);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-doodle {
+      width: 38px;
+      height: 38px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 50% 42% 48% 45%;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      transform: rotate(-3deg);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--blue);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1rem;
+    }
+
+    .control-group select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+    }
+
+    .mobile-toggle {
+      display: none;
+    }
+
+    /* Main Layout */
+    .workspace-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--paper-alt);
+      border-right: 2.5px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    .ingest-card {
+      padding: 12px;
+      background: #fff;
+    }
+
+    .ingest-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      text-align: center;
+      padding: 5px 4px;
+      border: 2px solid var(--ink);
+      border-radius: 10px 3px 9px 4px;
+      background: var(--paper);
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .stat-pill span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 0.9rem;
+      padding: 3px 9px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--yellow);
+      font-weight: 700;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+
+    .symbol-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .symbol-item {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 12px 4px 12px 4px;
+      padding: 8px 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease;
+    }
+
+    .symbol-item:hover {
+      transform: translate(-1px, -1px);
+      background: #FFFDF2;
+    }
+
+    .symbol-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .symbol-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kind-badge {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 0.8rem;
+      padding: 1px 7px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .kind-function { background: var(--blue); }
+    .kind-method { background: var(--lavender); }
+    .kind-class { background: var(--yellow); }
+    .kind-module { background: var(--mint); }
+
+    .symbol-meta {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Chat Area */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .welcome-card {
+      max-width: 680px;
+      margin: auto;
+      padding: 22px 24px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+
+    .welcome-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Speech Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 840px;
+      width: 100%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-author {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      padding: 0 6px;
+    }
+
+    .bubble {
+      position: relative;
+      padding: 13px 16px;
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      line-height: 1.55;
+      font-size: 0.94rem;
+      max-width: 100%;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--yellow);
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .msg-row.assistant .bubble {
+      background: #FFFFFF;
+      border-radius: 18px 18px 18px 4px;
+      width: 100%;
+    }
+
+    .bubble p:first-child { margin-top: 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+
+    /* Code blocks inside markdown */
+    .code-wrap {
+      position: relative;
+      margin: 10px 0;
+      border: 2px solid var(--ink);
+      border-radius: 10px 4px 10px 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 0.85rem;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+      background: var(--blue);
+    }
+
+    /* Expandable Graph Evidence Drawer */
+    .evidence-drawer {
+      margin-top: 12px;
+      border-top: 2px dashed var(--ink);
+      padding-top: 10px;
+    }
+
+    .evidence-toggle {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1rem;
+      background: var(--paper-alt);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .evidence-body {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .evidence-body.open {
+      display: flex;
+    }
+
+    .mini-graph-box {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px;
+      overflow-x: auto;
+    }
+
+    .edge-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .edge-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: var(--mint);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .chunk-card {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .chunk-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .chunk-card pre {
+      margin: 0;
+      max-height: 160px;
+      overflow: auto;
+      background: #1e1e1e;
+      color: #f8f8f2;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+    }
+
+    /* Thinking Doodle Animation */
+    .thinking-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 18px 18px 18px 4px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.1rem;
+    }
+
+    .pencil-wiggle {
+      display: inline-block;
+      animation: wiggle 0.55s infinite alternate ease-in-out;
+    }
+
+    @keyframes wiggle {
+      0% { transform: rotate(-14deg) translateY(0px); }
+      100% { transform: rotate(14deg) translateY(-3px); }
+    }
+
+    /* Bottom Composer */
+    .composer-area {
+      padding: 12px 24px 16px;
+      background: var(--paper-alt);
+      border-top: 2.5px solid var(--ink);
+    }
+
+    .starter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 0.95rem;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 11px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .chip-btn:hover {
+      background: var(--blue);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .composer-textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.94rem;
+      border: 2px solid var(--ink);
+      border-radius: 14px 5px 14px 5px;
+      box-shadow: var(--shadow-sm);
+      outline: none;
+    }
+
+    /* Symbol Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 30, 30, 0.45);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      width: min(760px, 96vw);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-sketch);
+      box-shadow: 7px 7px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--yellow);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-body pre {
+      margin: 0;
+      padding: 12px;
+      background: #1e1e1e;
+      color: #f8f8f2;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 860px) {
+      .mobile-toggle { display: inline-flex; }
+      .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-102%);
+        transition: transform 0.2s ease;
+        box-shadow: 6px 0 0 var(--ink);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="sketch-btn white mobile-toggle" id="sidebarToggle">☰ Repo</button>
+      <div class="logo-doodle" title="CodeSketch GraphRAG">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="18" cy="7" r="3"></circle>
+          <circle cx="12" cy="18" r="3"></circle>
+          <path d="M8.5 7.5L15.2 7.2M7.5 8.5L10.7 15.3M16.5 9.5L13.5 15.3"></path>
+        </svg>
+      </div>
+      <h1 class="brand-title">Astra</h1>
+      
+    </div>
+
+    <div class="topbar-controls">
+      <div class="control-group">
+        <label for="modelSelect">Ollama:</label>
+        <select id="modelSelect" class="sketch-select"></select>
+        <button class="sketch-btn white" id="refreshModelsBtn" title="Refresh Ollama models">↻</button>
+      </div>
+      <div class="control-group">
+        <label for="ctxSelect">num_ctx:</label>
+        <select id="ctxSelect" class="sketch-select">
+          <option value="4096">4096</option>
+          <option value="8192" selected>8192</option>
+          <option value="16384">16384</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sketch-box ingest-card">
+        <div class="sketch-font" style="font-size: 1.15rem; font-weight: 700;">1. Repo / Folder Source</div>
+        <div class="ingest-row">
+          <input
+            id="repoInput"
+            class="sketch-input"
+            type="text"
+            value="https://github.com/reloaddd/Agent-PNSV"
+            placeholder="GitHub URL or ./local/path"
+          />
+          <button id="ingestBtn" class="sketch-btn blue">Ingest</button>
+        </div>
+        <div id="ingestStatus" style="margin-top: 8px; font-size: 0.8rem; color: var(--muted);">
+          Ready to parse Python AST & build graph.
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-pill"><strong id="statFiles">0</strong><span>Files</span></div>
+          <div class="stat-pill"><strong id="statSymbols">0</strong><span>Symbols</span></div>
+          <div class="stat-pill"><strong id="statEdges">0</strong><span>Edges</span></div>
+        </div>
+      </div>
+
+      <input id="symbolSearch" class="sketch-input" type="text" placeholder="Search symbols or files..." />
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-kind="all">All</button>
+        <button class="filter-tab" data-kind="function">Func</button>
+        <button class="filter-tab" data-kind="class">Class</button>
+        <button class="filter-tab" data-kind="method">Method</button>
+        <button class="filter-tab" data-kind="module">Module</button>
+      </div>
+
+      <div class="symbol-list" id="symbolList">
+        <div style="text-align:center; padding: 24px 10px; color: var(--muted); font-size: 0.88rem;">
+          Click <strong>Ingest</strong> above to map classes, functions, and call edges.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <div class="chat-scroll" id="chatScroll">
+        <div class="sketch-box welcome-card" id="welcomeCard">
+          <h2>Sketch your way through any Python repo!</h2>
+          <p>
+            Ingest a GitHub URL or local directory on the left, then ask questions below.
+            Every answer combines <strong>BM25 + BGE + Reranking</strong> with <strong>1-hop Tree-sitter graph neighbors</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="composer-area">
+        <div class="starter-chips" id="starterChips">
+          <button class="chip-btn" data-q="Trace the main entry point and execution flow.">Trace main entry point</button>
+          <button class="chip-btn" data-q="Show the class hierarchy and key methods.">Show class hierarchy</button>
+          <button class="chip-btn" data-q="Explain the most important functions and how they call each other.">Explain key functions</button>
+          <button class="chip-btn" data-q="How is configuration or task context loaded?">How is context loaded?</button>
+        </div>
+
+        <div class="composer-row">
+          <textarea
+            id="promptInput"
+            class="composer-textarea"
+            rows="1"
+            placeholder="Ask about functions, call chains, classes, or architecture... (Enter to send)"
+          ></textarea>
+          <button id="sendBtn" class="sketch-btn">Send</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Symbol Detail Modal -->
+  <div class="modal-backdrop" id="symbolModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong class="sketch-font" id="modalTitle" style="font-size: 1.35rem;">Symbol</strong>
+          <div id="modalSub" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;"></div>
+        </div>
+        <button class="sketch-btn coral" id="closeModalBtn">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalConnections" class="edge-pills"></div>
+        <pre><code id="modalCode" class="language-python"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      nodes: [],
+      edges: [],
+      activeKind: 'all',
+      searchQuery: '',
+      isBusy: false,
+    };
+
+    const el = {
+      sidebar: document.getElementById('sidebar'),
+      sidebarToggle: document.getElementById('sidebarToggle'),
+      repoInput: document.getElementById('repoInput'),
+      ingestBtn: document.getElementById('ingestBtn'),
+      ingestStatus: document.getElementById('ingestStatus'),
+      statFiles: document.getElementById('statFiles'),
+      statSymbols: document.getElementById('statSymbols'),
+      statEdges: document.getElementById('statEdges'),
+      symbolSearch: document.getElementById('symbolSearch'),
+      filterTabs: document.getElementById('filterTabs'),
+      symbolList: document.getElementById('symbolList'),
+      modelSelect: document.getElementById('modelSelect'),
+      refreshModelsBtn: document.getElementById('refreshModelsBtn'),
+      ctxSelect: document.getElementById('ctxSelect'),
+      chatScroll: document.getElementById('chatScroll'),
+      welcomeCard: document.getElementById('welcomeCard'),
+      starterChips: document.getElementById('starterChips'),
+      promptInput: document.getElementById('promptInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      symbolModal: document.getElementById('symbolModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalSub: document.getElementById('modalSub'),
+      modalConnections: document.getElementById('modalConnections'),
+      modalCode: document.getElementById('modalCode'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+    };
+
+    // Mobile sidebar toggle
+    el.sidebarToggle.addEventListener('click', () => {
+      el.sidebar.classList.toggle('open');
+    });
+
+    // Load installed Ollama models
+    async function loadModels() {
+      el.modelSelect.innerHTML = '<option>Loading...</option>';
+      try {
+        const res = await fetch('/api/models');
+        const data = await res.json();
+        const models = data.models || [];
+        if (!models.length) {
+          el.modelSelect.innerHTML = '<option value="deepseek-r1:7b">deepseek-r1:7b (not found)</option>';
+          return;
+        }
+        el.modelSelect.innerHTML = models
+          .map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+          .join('');
+        const preferred = models.find((m) => m.includes('coder') || m.includes('deepseek'));
+        if (preferred) el.modelSelect.value = preferred;
+      } catch {
+        el.modelSelect.innerHTML = '<option value="deepseek-r1:7b">deepseek-r1:7b</option>';
+      }
+    }
+
+    el.refreshModelsBtn.addEventListener('click', loadModels);
+
+    // Refresh sidebar graph state
+    async function refreshGraph() {
+      const res = await fetch('/api/graph');
+      const data = await res.json();
+      state.nodes = data.nodes || [];
+      state.edges = data.edges || [];
+      el.statFiles.textContent = data.file_count ?? 0;
+      el.statSymbols.textContent = data.symbol_count ?? 0;
+      el.statEdges.textContent = data.edge_count ?? 0;
+      renderSymbolList();
+    }
+
+    function renderSymbolList() {
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.nodes.filter((n) => {
+        const kindOk = state.activeKind === 'all' || n.kind === state.activeKind;
+        const textOk =
+          !q ||
+          n.symbol_name.toLowerCase().includes(q) ||
+          n.file_path.toLowerCase().includes(q);
+        return kindOk && textOk;
+      });
+
+      if (!filtered.length) {
+        el.symbolList.innerHTML = `<div style="text-align:center;padding:18px;color:var(--muted);font-size:0.85rem;">No matching symbols.</div>`;
+        return;
+      }
+
+      el.symbolList.innerHTML = filtered
+        .map(
+          (node) => `
+          <div class="symbol-item" data-id="${escapeHtml(node.id)}">
+            <div class="symbol-item-top">
+              <span class="symbol-name" title="${escapeHtml(node.symbol_name)}">${escapeHtml(node.symbol_name)}</span>
+              <span class="kind-badge kind-${escapeHtml(node.kind)}">${escapeHtml(node.kind)}</span>
+            </div>
+            <div class="symbol-meta">${escapeHtml(node.file_path)} : L${node.start_line}-${node.end_line}</div>
+          </div>`
+        )
+        .join('');
+
+      el.symbolList.querySelectorAll('.symbol-item').forEach((card) => {
+        card.addEventListener('click', () => {
+          const found = state.nodes.find((n) => n.id === card.dataset.id);
+          if (found) openSymbolModal(found);
+        });
+      });
+    }
+
+    function openSymbolModal(node) {
+      el.modalTitle.textContent = `${node.symbol_name} (${node.kind})`;
+      el.modalSub.textContent = `${node.file_path} | Lines ${node.start_line}-${node.end_line}`;
+
+      const pills = [];
+      (node.outgoing || []).forEach((e) => {
+        const targetName = e.target.split(':')[1] || e.target;
+        pills.push(`<span class="edge-pill">→ ${escapeHtml(e.relation)}: ${escapeHtml(targetName)}</span>`);
+      });
+      (node.incoming || []).forEach((e) => {
+        const srcName = e.source.split(':')[1] || e.source;
+        pills.push(`<span class="edge-pill" style="background:var(--yellow);">← ${escapeHtml(e.relation)} from: ${escapeHtml(srcName)}</span>`);
+      });
+      el.modalConnections.innerHTML = pills.length
+        ? pills.join('')
+        : '<span style="font-size:0.82rem;color:var(--muted);">No internal graph edges for this symbol.</span>';
+
+      el.modalCode.textContent = node.code || '';
+      delete el.modalCode.dataset.highlighted;
+      hljs.highlightElement(el.modalCode);
+      el.symbolModal.classList.add('open');
+    }
+
+    el.closeModalBtn.addEventListener('click', () => el.symbolModal.classList.remove('open'));
+    el.symbolModal.addEventListener('click', (e) => {
+      if (e.target === el.symbolModal) el.symbolModal.classList.remove('open');
+    });
+
+    el.symbolSearch.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSymbolList();
+    });
+
+    el.filterTabs.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('filter-tab')) return;
+      el.filterTabs.querySelectorAll('.filter-tab').forEach((b) => b.classList.remove('active'));
+      e.target.classList.add('active');
+      state.activeKind = e.target.dataset.kind;
+      renderSymbolList();
+    });
+
+    // Ingest Repo
+    el.ingestBtn.addEventListener('click', async () => {
+      const source = el.repoInput.value.trim();
+      if (!source || state.isBusy) return;
+
+      state.isBusy = true;
+      el.ingestBtn.disabled = true;
+      el.ingestStatus.textContent = 'Cloning, parsing Tree-sitter AST, & embedding...';
+
+      try {
+        const res = await fetch('/api/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Ingestion failed');
+
+        el.ingestStatus.textContent = `Indexed ${data.file_count} files, ${data.symbol_count} symbols, ${data.edge_count} edges!`;
+        await refreshGraph();
+      } catch (err) {
+        el.ingestStatus.textContent = `Error: ${err.message}`;
+      } finally {
+        state.isBusy = false;
+        el.ingestBtn.disabled = false;
+      }
+    });
+
+    // Chat Helpers
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdownWithCopy(mdText) {
+      const rawHtml = marked.parse(mdText || '');
+      const temp = document.createElement('div');
+      temp.innerHTML = rawHtml;
+
+      temp.querySelectorAll('pre').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        const btn = document.createElement('button');
+        btn.className = 'copy-code-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', () => {
+          navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = 'Copied!';
+          setTimeout(() => (btn.textContent = 'Copy'), 1300);
+        });
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(btn);
+        wrap.appendChild(pre);
+        const codeEl = pre.querySelector('code');
+        if (codeEl) hljs.highlightElement(codeEl);
+      });
+
+      return temp;
+    }
+
+    function buildMiniGraphSvg(topHits, neighbors, edges) {
+      const allNodes = [];
+      const seen = new Set();
+
+      topHits.forEach((h) => {
+        if (!seen.has(h.id)) {
+          seen.add(h.id);
+          allNodes.push({ id: h.id, label: h.symbol_name, role: 'hit' });
+        }
+      });
+      neighbors.forEach((n) => {
+        if (!seen.has(n.id)) {
+          seen.add(n.id);
+          allNodes.push({ id: n.id, label: n.symbol_name, role: 'neighbor' });
+        }
+      });
+
+      if (!allNodes.length) return '';
+
+      const width = Math.max(520, allNodes.length * 145);
+      const height = 140;
+      const coords = {};
+
+      allNodes.forEach((n, idx) => {
+        const x = 75 + idx * ((width - 150) / Math.max(1, allNodes.length - 1));
+        const y = n.role === 'hit' ? 42 : 102;
+        coords[n.id] = { x, y };
+      });
+
+      const linesSvg = edges
+        .filter((e) => coords[e.source] && coords[e.target])
+        .map((e) => {
+          const s = coords[e.source];
+          const t = coords[e.target];
+          const mx = (s.x + t.x) / 2;
+          const my = (s.y + t.y) / 2 - 6;
+          return `
+            <line x1="${s.x}" y1="${s.y}" x2="${t.x}" y2="${t.y}" stroke="#1E1E1E" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="${mx}" y="${my}" font-family="Patrick Hand, cursive" font-size="11" fill="#1E1E1E" text-anchor="middle">${escapeHtml(e.relation)}</text>
+          `;
+        })
+        .join('');
+
+      const nodesSvg = allNodes
+        .map((n) => {
+          const { x, y } = coords[n.id];
+          const fill = n.role === 'hit' ? '#FFE66D' : '#4ECDC4';
+          const shortLabel = n.label.length > 18 ? n.label.slice(0, 16) + '..' : n.label;
+          return `
+            <g>
+              <rect x="${x - 62}" y="${y - 16}" width="124" height="32" rx="10" fill="${fill}" stroke="#1E1E1E" stroke-width="2" />
+              <text x="${x}" y="${y + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1E1E1E" text-anchor="middle">${escapeHtml(shortLabel)}</text>
+            </g>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="mini-graph-box">
+          <div class="sketch-font" style="font-size:0.95rem;margin-bottom:4px;">Traversed Subgraph (Yellow = Reranked Hit, Blue = 1-Hop Neighbor)</div>
+          <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+            ${linesSvg}
+            ${nodesSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function appendUserMessage(text) {
+      if (el.welcomeCard) el.welcomeCard.style.display = 'none';
+      const row = document.createElement('div');
+      row.className = 'msg-row user';
+      row.innerHTML = `
+        <div class="msg-author">You</div>
+        <div class="bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+      `;
+      el.chatScroll.appendChild(row);
+      el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+    }
+
+    function appendThinkingBubble() {
+      const row = document.createElement('div');
+      row.className = 'msg-row assistant';
+      row.innerHTML = `
+        <div class="msg-author">Astra</div>
+        <div class="thinking-bubble">
+          <span class="pencil-wiggle">✏️</span>
+          <span>Working...</span>
+        </div>
+      `;
+      el.chatScroll.appendChild(row);
+      el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+      return row;
+    }
+
+    function appendAssistantMessage(payload) {
+      const row = document.createElement('div');
+      row.className = 'msg-row assistant';
+
+      const author = document.createElement('div');
+      author.className = 'msg-author';
+      author.textContent = 'Astra';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.appendChild(renderMarkdownWithCopy(payload.answer));
+
+      const topHits = payload.top_hits || [];
+      const neighbors = payload.neighbor_records || [];
+      const edges = payload.edges || [];
+
+      if (topHits.length || neighbors.length) {
+        const drawer = document.createElement('div');
+        drawer.className = 'evidence-drawer';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'evidence-toggle';
+        toggleBtn.textContent = `🔍 Graph Evidence & Retrieved Chunks (${topHits.length} hits, ${neighbors.length} graph neighbors)`;
+
+        const body = document.createElement('div');
+        body.className = 'evidence-body';
+
+        body.innerHTML = buildMiniGraphSvg(topHits, neighbors, edges);
+
+        if (edges.length) {
+          const edgeStrip = document.createElement('div');
+          edgeStrip.className = 'edge-pills';
+          edgeStrip.innerHTML = edges
+            .map((e) => {
+              const s = e.source.split(':')[1] || e.source;
+              const t = e.target.split(':')[1] || e.target;
+              return `<span class="edge-pill">${escapeHtml(s)} —[${escapeHtml(e.relation)}]→ ${escapeHtml(t)}</span>`;
+            })
+            .join('');
+          body.appendChild(edgeStrip);
+        }
+
+        [...topHits.map((h) => ({ ...h, _tag: `Hit (rerank: ${h.rerank_score.toFixed(2)})` })),
+         ...neighbors.map((n) => ({ ...n, _tag: '1-Hop Graph Neighbor' }))].forEach((chunk) => {
+          const card = document.createElement('div');
+          card.className = 'chunk-card';
+          card.innerHTML = `
+            <div class="chunk-card-header">
+              <span>${escapeHtml(chunk.file_path)} :: ${escapeHtml(chunk.symbol_name)} (L${chunk.start_line}-${chunk.end_line})</span>
+              <span class="kind-badge kind-${escapeHtml(chunk.kind)}">${escapeHtml(chunk._tag)}</span>
+            </div>
+            <pre><code>${escapeHtml(chunk.code || chunk.text)}</code></pre>
+          `;
+          body.appendChild(card);
+        });
+
+        toggleBtn.addEventListener('click', () => {
+          body.classList.toggle('open');
+        });
+
+        drawer.appendChild(toggleBtn);
+        drawer.appendChild(body);
+        bubble.appendChild(drawer);
+      }
+
+      row.appendChild(author);
+      row.appendChild(bubble);
+      el.chatScroll.appendChild(row);
+      el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+    }
+
+    async function sendQuestion(textOverride = null) {
+      const question = (textOverride ?? el.promptInput.value).trim();
+      if (!question || state.isBusy) return;
+
+      if (!textOverride) el.promptInput.value = '';
+      appendUserMessage(question);
+
+      state.isBusy = true;
+      el.sendBtn.disabled = true;
+      const thinkingEl = appendThinkingBubble();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            model: el.modelSelect.value || 'deepseek-r1:7b',
+            num_ctx: parseInt(el.ctxSelect.value, 10) || 8192,
+          }),
+        });
+        const data = await res.json();
+        thinkingEl.remove();
+
+        if (!res.ok) {
+          appendAssistantMessage({ answer: `**Oops!** ${data.detail || 'Request failed.'}` });
+        } else {
+          appendAssistantMessage(data);
+        }
+      } catch (err) {
+        thinkingEl.remove();
+        appendAssistantMessage({ answer: `**Network Error:** ${err.message}` });
+      } finally {
+        state.isBusy = false;
+        el.sendBtn.disabled = false;
+      }
+    }
+
+    el.sendBtn.addEventListener('click', () => sendQuestion());
+    el.promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendQuestion();
+      }
+    });
+
+    el.starterChips.addEventListener('click', (e) => {
+      if (e.target.classList.contains('chip-btn')) {
+        sendQuestion(e.target.dataset.q);
+      }
+    });
+
+    // Init
+    loadModels();
+    refreshGraph();
+  </script>
+</body>
+</html>
